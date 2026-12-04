@@ -29,6 +29,14 @@ const SENTENCE =
 const OUT_DIR = "/output";
 const OUT_FILE = join(OUT_DIR, "entry.txt");
 
+// Gate limits from RULES.txt: the entry must be 1-280 characters.
+const MIN_CHARS = 1;
+const MAX_CHARS = 280;
+
+// Ranking tie-break (RULES.txt): exact ties on judge win rate go to the
+// entry that took more playoff games, then to fewer bytes, then to the
+// earlier receipt — so a shorter text is strictly better at equal rate.
+
 mkdirSync(OUT_DIR, { recursive: true });
 
 // Clear only the CONTENTS of /output; never delete the directory itself.
@@ -44,9 +52,9 @@ const sentenceLines = SENTENCE.split("\n").length;
 const sentenceWords = SENTENCE.split(/\s+/).filter((w) => w.length > 0).length;
 const internalPeriods = (SENTENCE.match(/\.\s/g) ?? []).length;
 
-if (sentenceLength < 1 || sentenceLength > 280) {
+if (sentenceLength < MIN_CHARS || sentenceLength > MAX_CHARS) {
   console.error(
-    `Sentence failed gate: ${sentenceLength} characters (must be 1-280).`,
+    `Sentence failed gate: ${sentenceLength} characters (must be ${MIN_CHARS}-${MAX_CHARS}).`,
   );
   process.exit(1);
 }
